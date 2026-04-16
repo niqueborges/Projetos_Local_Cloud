@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # Substituto do AWS S3
+  minio:
+    image: minio/minio
+    container_name: local-s3-minio
+    ports:
+      - "9000:9000" # Porta para a API (o código Python vai usar esta)
+      - "9001:9001" # Porta para o Painel Visual (você acessa no navegador)
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: password123
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+
+  # Substituto do AWS DynamoDB
+  mongodb:
+    image: mongo
+    container_name: local-db-mongo
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  minio_data:
+  mongo_data:
